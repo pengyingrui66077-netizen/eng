@@ -1,0 +1,16 @@
+services:
+  open-canvas-studio:
+    build: .
+    restart: unless-stopped
+    environment:
+      OCS_ADMIN_PASSWORD: ${OCS_ADMIN_PASSWORD:?set OCS_ADMIN_PASSWORD in .env}
+      OCS_HOST: 0.0.0.0
+      OCS_PORT: 8788
+      OCS_DATA_DIR: /data
+      OCS_MAX_CONCURRENT_JOBS: ${OCS_MAX_CONCURRENT_JOBS:-2}
+      OCS_MAX_PENDING_JOBS: ${OCS_MAX_PENDING_JOBS:-50}
+      OCS_ALLOW_SYNC_TOOLS: ${OCS_ALLOW_SYNC_TOOLS:-0}
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:8788:8788"

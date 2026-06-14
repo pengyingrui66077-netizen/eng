@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Open Canvas Studio</title>
+    <link rel="stylesheet" href="styles.css?v=20260614-resize1">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="Open Canvas Studio">
+          <span class="brand-mark">OC</span><strong>Open Canvas</strong>
+        </div>
+        <div class="project-controls">
+          <input id="projectName" class="project-name" value="未命名项目" aria-label="项目名称">
+          <div id="pageTabs" class="page-tabs" aria-label="画布页面"></div>
+          <button id="addPageBtn" class="icon-btn page-add" title="新增画布页面" aria-label="新增画布页面">+</button>
+          <span id="saveState" class="save-state">已保存</span>
+        </div>
+        <div class="top-actions">
+          <span class="runtime-badge"><i></i>本地服务</span>
+          <button id="moreActionsBtn" class="icon-btn" title="更多操作" aria-label="更多操作">•••</button>
+          <div class="visually-hidden-actions" aria-hidden="true">
+            <button id="undoBtn">撤销</button><button id="redoBtn">重做</button>
+            <button id="runAllBtn">运行全部</button><button id="arrangeBtn">排列</button>
+            <button id="exportBtn">导出</button><button id="importBtn">导入</button>
+          </div>
+          <input id="importInput" type="file" accept="application/json" hidden>
+        </div>
+      </header>
+
+      <aside class="toolrail" aria-label="节点工具">
+        <button id="nodePaletteBtn" class="dock-btn dock-add" title="添加节点" aria-label="添加节点">+</button>
+        <button id="projectsBtn" class="dock-btn" title="画布与项目" aria-label="项目">▱</button>
+        <button id="assetsBtn" class="dock-btn" title="素材库" aria-label="素材">◇</button>
+        <button id="workflowsBtn" class="dock-btn" title="工作流" aria-label="工作流">⌘</button>
+        <button id="filesBtn" class="dock-btn" title="文件与导出" aria-label="文件">▣</button>
+        <button id="tasksBtn" class="dock-btn" title="任务中心" aria-label="任务">◷<span id="taskCount" class="dock-badge">0</span></button>
+        <span class="dock-separator"></span>
+        <button id="clearBtn" class="dock-btn danger" title="清空画布" aria-label="清空画布">×</button>
+        <button id="settingsBtn" class="dock-btn" title="设置" aria-label="设置">⚙</button>
+      </aside>
+
+      <section id="moreActionsMenu" class="more-actions-menu" hidden aria-label="更多操作">
+        <button data-command="undo">↶<span>撤销</span></button>
+        <button data-command="redo">↷<span>重做</span></button>
+        <button data-command="run-all">▶<span>运行全部</span></button>
+        <button data-command="arrange">≡<span>排列节点</span></button>
+        <button data-command="export">⇩<span>导出项目</span></button>
+        <button data-command="import">⇧<span>导入项目</span></button>
+      </section>
+
+      <section id="nodePalette" class="node-palette" hidden aria-label="添加节点">
+        <header><strong>添加节点</strong><span>选择内容类型</span></header>
+        <div class="node-palette-grid">
+          <button class="palette-item" data-add-node="ai-text"><span>A</span><b>AI 文本</b><small>生成或改写内容</small></button>
+          <button class="palette-item" data-add-node="ai-image"><span>✦</span><b>AI 图像</b><small>文本与参考图生图</small></button>
+          <button class="palette-item" data-add-node="ai-video"><span>▶</span><b>AI 视频</b><small>文本或图片生视频</small></button>
+          <button class="palette-item" data-add-node="image"><span>▧</span><b>图片</b><small>上传和编辑图片</small></button>
+          <button class="palette-item" data-add-node="video"><span>▸</span><b>视频</b><small>上传和处理视频</small></button>
+          <button class="palette-item" data-add-node="audio"><span>♪</span><b>音频</b><small>上传音频素材</small></button>
+          <button class="palette-item" data-add-node="collage"><span>▦</span><b>智能拼图</b><small>组合多张图片</small></button>
+          <button class="palette-item" data-add-node="slideshow"><span>◫</span><b>图转视频</b><small>图片序列生成视频</small></button>
+          <button class="palette-item" data-add-node="text"><span>T</span><b>注释</b><small>记录说明和想法</small></button>
+        </div>
+      </section>
+
+      <aside id="dockPanel" class="dock-panel" hidden aria-label="工具面板">
+        <header class="dock-panel-head">
+          <strong id="dockPanelTitle">工具面板</strong>
+          <button id="dockPanelClose" class="icon-btn" type="button" aria-label="关闭工具面板">×</button>
+        </header>
+        <div id="dockPanelBody" class="dock-panel-body"></div>
+      </aside>
+
+      <main class="workspace">
+        <div id="viewport" class="viewport" tabindex="0">
+          <div id="world" class="world">
+            <svg id="connections" class="connections" aria-hidden="true"></svg>
+            <div id="nodes" class="nodes-layer"></div>
+          </div>
+          <div id="selectionBox" class="selection-box" hidden></div>
+          <div id="emptyState" class="empty-state">
+            <div class="empty-guide"><span>↗</span><strong>双击</strong><b>画布自由生成，或查看工作流模板</b></div>
+            <div class="empty-actions">
+              <button data-empty-node="ai-text"><span>A</span>生文本</button>
+              <button data-empty-node="ai-image"><span>▧</span>生图像</button>
+              <button data-empty-node="ai-video"><span>▶</span>生视频</button>
+            </div>
+          </div>
+          <div class="zoom-panel">
+            <button id="minimapToggleBtn" class="icon-btn" title="小地图" aria-label="小地图">⌗</button>
+            <button id="dotsToggleBtn" class="icon-btn" title="网格点" aria-label="网格点">▦</button>
+            <button id="fitBtn" class="icon-btn" title="适应画布" aria-label="适应画布">⛶</button>
+            <button id="zoomOutBtn" class="icon-btn" aria-label="缩小">−</button>
+            <input id="zoomSlider" type="range" min="30" max="200" value="100" aria-label="画布缩放">
+            <span id="zoomLabel">100%</span>
+            <button id="zoomInBtn" class="icon-btn" aria-label="放大">+</button>
+          </div>
+          <div id="minimap" class="minimap" title="点击小地图定位">
+            <div id="minimapNodes" class="minimap-nodes"></div>
+            <div id="minimapView" class="minimap-view"></div>
+          </div>
+          <button id="quickGenerateBtn" class="quick-generate" title="AI 快速生成" aria-label="AI 快速生成">✦</button>
+        </div>
+      </main>
+
+      <aside id="inspector" class="inspector">
+        <div class="inspector-empty">
+          <strong>属性</strong>
+          <span>选择节点后可编辑内容</span>
+        </div>
+      </aside>
+    </div>
+
+    <div id="modalOverlay" class="modal-overlay" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <header class="modal-head">
+          <h2 id="modalTitle">面板</h2>
+          <button id="modalClose" class="icon-btn" aria-label="关闭">×</button>
+        </header>
+        <div id="modalBody" class="modal-body"></div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="app.js?v=20260614-resize1"></script>
+  </body>
+</html>

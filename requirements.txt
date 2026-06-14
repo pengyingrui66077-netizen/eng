@@ -1,0 +1,5 @@
+Pillow>=10.0
+imageio-ffmpeg>=0.6
+rembg>=2.0.61
+onnxruntime>=1.19.2
+cryptography>=42.0

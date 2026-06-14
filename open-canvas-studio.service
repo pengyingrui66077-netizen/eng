@@ -1,0 +1,18 @@
+[Unit]
+Description=Open Canvas Studio
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/open-canvas-studio
+Environment=OCS_HOST=127.0.0.1
+Environment=OCS_PORT=8788
+EnvironmentFile=-/etc/open-canvas-studio.env
+ExecStart=/usr/bin/python3 /opt/open-canvas-studio/server.py
+Restart=always
+RestartSec=3
+User=www-data
+Group=www-data
+
+[Install]
+WantedBy=multi-user.target
